@@ -16,25 +16,28 @@ pipeline {
             }
         }
 
-        stage('3. Pruebas Unitarias Backend') {
+        stage('3. Pruebas Automatizadas (JUnit y API)') {
             steps {
                 dir('backend') {
                     bat 'mvnw.cmd test'
                 }
+                bat 'npx newman run pruebas.json --reporters cli'
             }
         }
 
-        stage('4. Build Frontend (Angular)') {
+        stage('4. Verificacion Frontend Web') {
             steps {
                 dir('frontend') {
-                    bat 'npm install && npm run build'
+                    echo 'Verificando archivos estaticos HTML, CSS y JS...'
+                    bat 'dir'
                 }
             }
         }
 
-        stage('5. Control de Calidad') {
+        stage('5. Control de Calidad y Empaquetado') {
             steps {
-                echo 'Build y pruebas verificadas correctamente sin exposición de secretos.'
+                bat 'dir backend\\target\\*.jar'
+                echo 'Build, pruebas y artefacto JAR verificados correctamente sin exposicion de secretos.'
             }
         }
     }
