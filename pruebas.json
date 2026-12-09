@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "DripShoes API Tests - Parte II",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "testEmail", "value": "" },
+    { "key": "testCelular", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "CP-API-01: Registro de usuario válido (201)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('testEmail', 'qa.' + Date.now() + '@dripshoes.pe');",
+              "pm.collectionVariables.set('testCelular', '9' + Math.floor(10000000 + Math.random() * 90000000));"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Tiempo de respuesta < 3000 ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Usuario\",\n  \"apellido\": \"Prueba\",\n  \"celular\": \"{{testCelular}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"ClaveSegura123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/registro"
+      }
+    },
+    {
+      "name": "CP-API-02: Login credenciales válidas (200 + JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta contiene token JWT', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.token).to.be.a('string').and.not.empty;",
+              "    pm.collectionVariables.set('token', json.token);",
+              "});",
+              "pm.test('Tiempo de respuesta < 3000 ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"ClaveSegura123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "CP-API-03: Login contraseña incorrecta (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Tiempo de respuesta < 1500 ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"ClaveIncorrecta999\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "CP-API-04: Listar catálogo completo (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Retorna arreglo de productos', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Tiempo de respuesta < 5000 ms (Supabase Cloud)', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos"
+      }
+    },
+    {
+      "name": "CP-API-05: Filtrar catálogo por categoría Caballeros (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Tiempo de respuesta < 5000 ms (Supabase Cloud)', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos?categoria=Caballeros"
+      }
+    },
+    {
+      "name": "CP-API-06: Filtrar catálogo por categoría Damas (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos?categoria=Damas"
+      }
+    },
+    {
+      "name": "CP-API-07: Filtrar catálogo por categoría Infantil (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Retorna arreglo de productos', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos?categoria=Infantil"
+      }
+    },
+    {
+      "name": "CP-API-08: Acceso protegido /api/admin sin token (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Acceso denegado 403 Forbidden', () => pm.response.to.have.status(403));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/metricas"
+      }
+    }
+  ]
+}
